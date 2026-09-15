@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "dgSpecHash": "VRAp19cEOks=",
+  "success": true,
+  "projectFilePath": "C:\\Users\\tobia\\Documents\\Tobias\\HTL\\5.Klasse\\SEW\\INSY-SEW---2026-27---\\Transaction_BlazorApp\\Transaction_BlazorApp\\Transaction_BlazorApp.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\tobia\\.nuget\\packages\\microsoft.aspnetcore.app.internal.assets\\10.0.1\\microsoft.aspnetcore.app.internal.assets.10.0.1.nupkg.sha512"
+  ],
+  "logs": []
+}
