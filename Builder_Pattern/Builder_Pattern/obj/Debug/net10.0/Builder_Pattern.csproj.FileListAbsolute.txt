@@ -1,0 +1,14 @@
+C:\Users\tobia\Documents\Tobias\HTL\5.Klasse\SEW\SEW---2026-27\Builder_Pattern\Builder_Pattern\bin\Debug\net10.0\Builder_Pattern.exe
+C:\Users\tobia\Documents\Tobias\HTL\5.Klasse\SEW\SEW---2026-27\Builder_Pattern\Builder_Pattern\bin\Debug\net10.0\Builder_Pattern.deps.json
+C:\Users\tobia\Documents\Tobias\HTL\5.Klasse\SEW\SEW---2026-27\Builder_Pattern\Builder_Pattern\bin\Debug\net10.0\Builder_Pattern.runtimeconfig.json
+C:\Users\tobia\Documents\Tobias\HTL\5.Klasse\SEW\SEW---2026-27\Builder_Pattern\Builder_Pattern\bin\Debug\net10.0\Builder_Pattern.dll
+C:\Users\tobia\Documents\Tobias\HTL\5.Klasse\SEW\SEW---2026-27\Builder_Pattern\Builder_Pattern\bin\Debug\net10.0\Builder_Pattern.pdb
+C:\Users\tobia\Documents\Tobias\HTL\5.Klasse\SEW\SEW---2026-27\Builder_Pattern\Builder_Pattern\obj\Debug\net10.0\Builder_Pattern.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\tobia\Documents\Tobias\HTL\5.Klasse\SEW\SEW---2026-27\Builder_Pattern\Builder_Pattern\obj\Debug\net10.0\Builder_Pattern.AssemblyInfoInputs.cache
+C:\Users\tobia\Documents\Tobias\HTL\5.Klasse\SEW\SEW---2026-27\Builder_Pattern\Builder_Pattern\obj\Debug\net10.0\Builder_Pattern.AssemblyInfo.cs
+C:\Users\tobia\Documents\Tobias\HTL\5.Klasse\SEW\SEW---2026-27\Builder_Pattern\Builder_Pattern\obj\Debug\net10.0\Builder_Pattern.csproj.CoreCompileInputs.cache
+C:\Users\tobia\Documents\Tobias\HTL\5.Klasse\SEW\SEW---2026-27\Builder_Pattern\Builder_Pattern\obj\Debug\net10.0\Builder_Pattern.dll
+C:\Users\tobia\Documents\Tobias\HTL\5.Klasse\SEW\SEW---2026-27\Builder_Pattern\Builder_Pattern\obj\Debug\net10.0\refint\Builder_Pattern.dll
+C:\Users\tobia\Documents\Tobias\HTL\5.Klasse\SEW\SEW---2026-27\Builder_Pattern\Builder_Pattern\obj\Debug\net10.0\Builder_Pattern.pdb
+C:\Users\tobia\Documents\Tobias\HTL\5.Klasse\SEW\SEW---2026-27\Builder_Pattern\Builder_Pattern\obj\Debug\net10.0\Builder_Pattern.genruntimeconfig.cache
+C:\Users\tobia\Documents\Tobias\HTL\5.Klasse\SEW\SEW---2026-27\Builder_Pattern\Builder_Pattern\obj\Debug\net10.0\ref\Builder_Pattern.dll

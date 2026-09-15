@@ -1,0 +1,16 @@
+﻿Beispiel: Autoverkäufer
+ - Autohersteller hat nur eine Schablone:
+    - Konstruktor mit 8 Parametern (Auto)
+       
+       --> const meinAuto = new Auto("Schwarz", 150, true, false, true, null, 4, true);
+    
+    Probleme: 
+        - Was bedeuten die true Werte?
+        - Werte leicht vertauschbar
+        - Zwang zu Dummywerten
+        
+    Falsche Lösung:
+        - Öffentlicher Setter -> Objekt nicht geschützt & stürzt leichter ab
+        
+    Richtige Lösung: Builder
+    -> besteht aus einer Klasse & einem Builder
