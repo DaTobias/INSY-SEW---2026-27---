@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "dgSpecHash": "AAK6AZiZwtI=",
+  "success": true,
+  "projectFilePath": "C:\\Users\\tobia\\Documents\\Tobias\\HTL\\5.Klasse\\SEW\\INSY-SEW---2026-27---\\Neo4J\\Neo4J_einbinden\\Neo4J_einbinden.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\tobia\\.nuget\\packages\\neo4j.driver\\6.5.1\\neo4j.driver.6.5.1.nupkg.sha512"
+  ],
+  "logs": []
+}
