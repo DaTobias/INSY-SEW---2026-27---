@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Transaction_BlazorApp")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+c4c9c5d875796a818971d3352828f00ce973b078")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+8eb2177183afeed004820640d4d02c48ac169a2a")]
 [assembly: System.Reflection.AssemblyProductAttribute("Transaction_BlazorApp")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Transaction_BlazorApp")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

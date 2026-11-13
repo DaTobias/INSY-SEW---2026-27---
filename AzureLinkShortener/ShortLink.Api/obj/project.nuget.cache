@@ -1,0 +1,24 @@
+{
+  "version": 2,
+  "dgSpecHash": "/yc24UzB04s=",
+  "success": true,
+  "projectFilePath": "C:\\Users\\tobia\\Documents\\Tobias\\HTL\\5.Klasse\\SEW\\INSY-SEW---2026-27---\\AzureLinkShortener\\ShortLink.Api\\ShortLink.Api.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\tobia\\.nuget\\packages\\microsoft.aspnetcore.openapi\\10.0.1\\microsoft.aspnetcore.openapi.10.0.1.nupkg.sha512",
+    "C:\\Users\\tobia\\.nuget\\packages\\microsoft.openapi\\2.0.0\\microsoft.openapi.2.0.0.nupkg.sha512"
+  ],
+  "logs": [
+    {
+      "code": "NU1903",
+      "level": "Warning",
+      "message": "Das Paket \"Microsoft.OpenApi\" 2.0.0 weist eine bekannte hoch Schweregrad-Sicherheitsanfälligkeit auf, https://github.com/advisories/GHSA-v5pm-xwqc-g5wc.",
+      "projectPath": "C:\\Users\\tobia\\Documents\\Tobias\\HTL\\5.Klasse\\SEW\\INSY-SEW---2026-27---\\AzureLinkShortener\\ShortLink.Api\\ShortLink.Api.csproj",
+      "warningLevel": 1,
+      "filePath": "C:\\Users\\tobia\\Documents\\Tobias\\HTL\\5.Klasse\\SEW\\INSY-SEW---2026-27---\\AzureLinkShortener\\ShortLink.Api\\ShortLink.Api.csproj",
+      "libraryId": "Microsoft.OpenApi",
+      "targetGraphs": [
+        "net10.0"
+      ]
+    }
+  ]
+}

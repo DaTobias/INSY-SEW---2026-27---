@@ -1,0 +1,205 @@
+﻿@page "/ConcurrencyCheck"
+@using Microsoft.EntityFrameworkCore
+@using Transaction_BlazorApp.Context
+@using Transaction_BlazorApp.Models
+@inject IDbContextFactory<AppDbContext> DbFactory
+@implements IDisposable
+
+
+<h3>Concurrency Check mit Edit-Button & DB-Sperre</h3>
+
+@if (isLockedByOther)
+{
+    <div class="alert alert-warning d-flex justify-content-between align-items-center">
+        <div>
+            <strong>Gesperrt!</strong> Ein anderer Tab bearbeitet diesen Datensatz zurzeit in der Datenbank.
+        </div>
+        <button class="btn btn-sm btn-outline-danger" @onclick="ForceUnlockAsync">
+            Sperre erzwingen aufheben
+        </button>
+    </div>
+}
+
+@if (!string.IsNullOrEmpty(errorMessage))
+{
+    <div class="alert alert-danger">
+        <strong>Konflikt erkannt!</strong><br />
+        @errorMessage
+    </div>
+}
+
+@if (!string.IsNullOrEmpty(successMessage))
+{
+    <div class="alert alert-success">
+        @successMessage
+    </div>
+}
+
+@if (ticketToEdit == null)
+{
+    <p><em>Lade Ticket...</em></p>
+}
+else
+{
+    <div class="card col-md-6 p-3">
+        <div class="mb-3">
+            <label class="form-label">Ticket ID:</label>
+            <input class="form-control" value="@ticketToEdit.Id" disabled />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Verfügbare Anzahl:</label>
+            <input type="number" 
+                   class="form-control" 
+                   @bind="ticketToEdit.Available" 
+                   disabled="@(!isEditing || isLockedByOther)" />
+        </div>
+
+        <div class="d-flex gap-2">
+            @if (!isEditing)
+            {
+                <button class="btn btn-warning" @onclick="StartEditAsync" disabled="@isLockedByOther">
+                    Bearbeiten
+                </button>
+            }
+            else
+            {
+                <button class="btn btn-primary" @onclick="SpeichernAsync">Speichern</button>
+                <button class="btn btn-secondary" @onclick="AbbrechenAsync">Abbrechen</button>
+            }
+
+            <button class="btn btn-outline-secondary" @onclick="NeuLadenAsync" disabled="@isEditing">
+                Neu laden
+            </button>
+        </div>
+    </div>
+}
+
+@code {
+    private Ticket? ticketToEdit;
+    private string errorMessage = "";
+    private string successMessage = "";
+    private bool isEditing = false;
+    private bool isLockedByOther = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await NeuLadenAsync();
+    }
+
+    private async Task NeuLadenAsync()
+    {
+        errorMessage = "";
+        successMessage = "";
+        isEditing = false;
+
+        using var context = DbFactory.CreateDbContext();
+        ticketToEdit = await context.Tickets.FirstOrDefaultAsync(t => t.Id == 1);
+        
+        isLockedByOther = ticketToEdit?.IsLocked ?? false;
+    }
+
+    private async Task StartEditAsync()
+    {
+        if (ticketToEdit == null) return;
+
+        errorMessage = "";
+        successMessage = "";
+
+        using var context = DbFactory.CreateDbContext();
+        var ticketInDb = await context.Tickets.FirstOrDefaultAsync(t => t.Id == ticketToEdit.Id);
+
+        if (ticketInDb != null)
+        {
+            if (ticketInDb.IsLocked)
+            {
+                isLockedByOther = true;
+                errorMessage = "Dieser Datensatz wird bereits in einem anderen Tab bearbeitet!";
+            }
+            else
+            {
+                ticketInDb.IsLocked = true;
+                await context.SaveChangesAsync();
+
+                ticketToEdit.IsLocked = true;
+                isEditing = true;
+            }
+        }
+    }
+
+    private async Task SpeichernAsync()
+    {
+        if (ticketToEdit == null || !isEditing) return;
+
+        errorMessage = "";
+        successMessage = "";
+
+        try
+        {
+            using var context = DbFactory.CreateDbContext();
+            var ticketInDb = await context.Tickets.FirstOrDefaultAsync(t => t.Id == ticketToEdit.Id);
+
+            if (ticketInDb != null)
+            {
+                ticketInDb.Available = ticketToEdit.Available;
+                ticketInDb.IsLocked = false;
+
+                await context.SaveChangesAsync();
+
+                isEditing = false;
+                successMessage = $"Erfolgreich gespeichert! Neuer Stand: {ticketInDb.Available}";
+                
+                await NeuLadenAsync();
+            }
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            errorMessage = "Ein anderer Tab/Benutzer hat die Daten verändert! Bitte Seite neu laden.";
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Fehler: {ex.Message}";
+        }
+    }
+
+    private async Task AbbrechenAsync()
+    {
+        await UnlockInDbAsync();
+        await NeuLadenAsync();
+    }
+
+    private async Task ForceUnlockAsync()
+    {
+        await UnlockInDbAsync();
+        await NeuLadenAsync();
+    }
+
+    private async Task UnlockInDbAsync()
+    {
+        if (ticketToEdit != null)
+        {
+            using var context = DbFactory.CreateDbContext();
+            var ticketInDb = await context.Tickets.FirstOrDefaultAsync(t => t.Id == ticketToEdit.Id);
+            if (ticketInDb != null && ticketInDb.IsLocked)
+            {
+                ticketInDb.IsLocked = false;
+                await context.SaveChangesAsync();
+            }
+        }
+    }
+
+    public void Dispose()
+    {
+        // Beim Schließen/Verlassen des Tabs die Sperre in der DB freigeben
+        if (isEditing && ticketToEdit != null)
+        {
+            using var context = DbFactory.CreateDbContext();
+            var ticketInDb = context.Tickets.FirstOrDefault(t => t.Id == ticketToEdit.Id);
+            if (ticketInDb != null && ticketInDb.IsLocked)
+            {
+                ticketInDb.IsLocked = false;
+                context.SaveChanges();
+            }
+        }
+    }
+}

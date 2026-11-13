@@ -1,0 +1,164 @@
+﻿@page "/transaction"
+@using Microsoft.EntityFrameworkCore
+@using Transaction_BlazorApp.Context
+@using Transaction_BlazorApp.Models
+@inject IDbContextFactory<AppDbContext> DbFactory
+
+
+<h3>Ticket-Kauf & Live-Datenbankanzeige</h3>
+
+@if (!string.IsNullOrEmpty(errorMessage))
+{
+    <div class="alert alert-danger">
+        <strong>Fehler:</strong> @errorMessage
+    </div>
+}
+
+@if (!string.IsNullOrEmpty(statusMessage))
+{
+    <div class="alert alert-info">
+        @statusMessage
+    </div>
+}
+
+<div class="col-md-6">
+    User wechseln
+    <button class="btn btn-primary btn-lg" @onclick="UserWechseln">User wechseln</button>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-primary text-white">Tickets in Datenbank</div>
+            <div class="card-body">
+                @if (tickets == null)
+                {
+                    <p><em>Lade Tickets...</em></p>
+                }
+                else
+                {
+                    <ul class="list-group">
+                        @foreach (var t in tickets)
+                        {
+                            <li class="list-group-item">
+                                Ticket-ID: <strong>@t.Id</strong> | Verfügbar: <strong>@t.Available</strong>
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-success text-white">Accounts in Datenbank</div>
+            <div class="card-body">
+                @if (accounts == null)
+                {
+                    <p><em>Lade Accounts...</em></p>
+                }
+                else
+                {
+                    <ul class="list-group">
+                        @foreach (var a in accounts)
+                        {
+                            <li class="list-group-item">
+                                Account-ID: <strong>@a.Id</strong> | Guthaben: <strong>@a.Amount €</strong>
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<button class="btn btn-primary btn-lg" @onclick="KaufenAsync">
+    Ticket kaufen (10 €)
+</button>
+
+@code {
+    private List<Ticket>? tickets;
+    private List<Account>? accounts;
+    private string statusMessage = "";
+    private string errorMessage = "";
+    private int user = 1;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await DatenLadenAsync();
+    }
+
+    private async Task UserWechseln()
+    {
+        if (user == 1)
+            user = 2;
+        else
+            user = 1;
+        
+        statusMessage = "UserChanged " + user;
+    }
+    
+    private async Task DatenLadenAsync()
+    {
+        try
+        {
+            using var context = DbFactory.CreateDbContext();
+            tickets = await context.Tickets.ToListAsync();
+            accounts = await context.Accounts.ToListAsync();
+            errorMessage = "";
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Verbindungsfehler zur Datenbank: {ex.Message}";
+        }
+    }
+
+    private async Task KaufenAsync()
+    {
+        statusMessage = "";
+        errorMessage = "";
+
+        try
+        {
+            using var context = DbFactory.CreateDbContext();
+
+            // 1. ACID: Transaktion starten
+            await using var transaction = await context.Database.BeginTransactionAsync();
+
+            var ticket = await context.Tickets.FirstOrDefaultAsync(t => t.Id == 1);
+            var account = await context.Accounts.FirstOrDefaultAsync(a => a.Id == user);
+
+            // Validierung / Konsistenzprüfung
+            if (ticket == null || ticket.Available <= 0)
+            {
+                statusMessage = "Kauf abgebrochen: Keine Tickets mehr vorhanden!";
+                return;
+            }
+
+            if (account == null || account.Amount < 10)
+            {
+                statusMessage = "Kauf abgebrochen: Nicht genügend Guthaben auf dem Account!";
+                return;
+            }
+
+            // Werte verändern
+            ticket.Available -= 1;
+            account.Amount -= 10;
+
+            // In DB speichern und Transaktion abschließen
+            await context.SaveChangesAsync();
+            await transaction.CommitAsync();
+
+            statusMessage = "Kauf erfolgreich! Transaktion wurde in MySQL gespeichert.";
+
+            // 2. Daten neu aus der Datenbank abfragen, damit die Anzeige aktualisiert wird
+            await DatenLadenAsync();
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Transaktion fehlgeschlagen (Rollback ausgeführt): {ex.Message}";
+        }
+    }
+}
