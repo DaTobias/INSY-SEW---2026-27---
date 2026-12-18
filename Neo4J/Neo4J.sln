@@ -2,6 +2,8 @@
 Microsoft Visual Studio Solution File, Format Version 12.00
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Neo4J_einbinden", "Neo4J_einbinden\Neo4J_einbinden.csproj", "{5408EC63-92FF-4650-B08B-65CE12514271}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BlazorApp1", "BlazorApp1\BlazorApp1.csproj", "{26148C33-133A-44E3-8745-6ACFF8879467}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -12,5 +14,9 @@ Global
 		{5408EC63-92FF-4650-B08B-65CE12514271}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{5408EC63-92FF-4650-B08B-65CE12514271}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{5408EC63-92FF-4650-B08B-65CE12514271}.Release|Any CPU.Build.0 = Release|Any CPU
+		{26148C33-133A-44E3-8745-6ACFF8879467}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{26148C33-133A-44E3-8745-6ACFF8879467}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{26148C33-133A-44E3-8745-6ACFF8879467}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{26148C33-133A-44E3-8745-6ACFF8879467}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal
