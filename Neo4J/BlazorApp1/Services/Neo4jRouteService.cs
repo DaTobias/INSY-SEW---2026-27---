@@ -42,13 +42,13 @@ public class Neo4jRouteService : IAsyncDisposable
         ["Krems"] = (570, 200),
         ["Tulln"] = (700, 165),
         ["Ottenschlag"] = (240, 325),
-        ["Spitz"] = (420, 315),
-        ["St. Pölten"] = (580, 330),
-        ["Wien"] = (745, 275),
+        ["Spitz"] = (430, 285),
+        ["St. Pölten"] = (585, 335),
+        ["Wien"] = (750, 275),
         // Zusätzliche Städte, falls sie in der Neo4j-Datenbank existieren:
-        ["Melk"] = (380, 415),
-        ["Linz"] = (140, 415),
-        ["Graz"] = (650, 425)
+        ["Melk"] = (390, 430),
+        ["Linz"] = (135, 430),
+        ["Graz"] = (660, 435)
     };
 
     public Neo4jRouteService()
