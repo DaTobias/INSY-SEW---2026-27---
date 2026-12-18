@@ -253,21 +253,56 @@ public class Neo4jRouteService : IAsyncDisposable
         {
             var lookup = allNodes.ToDictionary(n => n.Name, StringComparer.Ordinal);
             var path = await GetNeo4jShortestPathAsync(startNode, endNode, lookup);
-            return new RouteSearchResult(
+            var neoResult = new RouteSearchResult(
                 path,
                 [],
                 "Neo4j shortestPath()",
                 "Cypher-Abfrage direkt in der Neo4j-Datenbank (interne Breitensuche nach den wenigsten Schritten)."
             );
+            PrintResultToConsole(startNode, endNode, neoResult);
+            return neoResult;
         }
 
-        return algorithm switch
+        var result = algorithm switch
         {
             SearchAlgorithm.DfsRecursive => FindRouteDfsRecursive(startNode, endNode),
             SearchAlgorithm.DfsIterativeStack => FindRouteDfsIterativeStack(startNode, endNode),
             SearchAlgorithm.DfsIterativeIterator => FindRouteDfsIterativeIterator(startNode, endNode),
             _ => FindRouteDfsRecursive(startNode, endNode)
         };
+
+        PrintResultToConsole(startNode, endNode, result);
+        return result;
+    }
+
+    private static void PrintResultToConsole(CityNode startNode, CityNode endNode, RouteSearchResult result)
+    {
+        Console.WriteLine();
+        Console.WriteLine($"=== {result.AlgorithmName}: {startNode.Name} -> {endNode.Name} ===");
+
+        if (result.Path.Count > 0)
+        {
+            Console.WriteLine("Gefundener Pfad:");
+            for (int i = 0; i < result.Path.Count; i++)
+            {
+                Console.WriteLine($"{i + 1}. {result.Path[i].Name}");
+            }
+        }
+        else
+        {
+            Console.WriteLine("Kein Pfad gefunden.");
+        }
+
+        if (result.VisitedOrder.Count > 0)
+        {
+            Console.WriteLine("Besuchsreihenfolge:");
+            for (int i = 0; i < result.VisitedOrder.Count; i++)
+            {
+                Console.WriteLine($"{i + 1}. {result.VisitedOrder[i].Name}");
+            }
+        }
+
+        Console.WriteLine("==========================================");
     }
 
     // 1. DFS REKURSIV (Methode ruft sich selbst auf + Backtracking)
