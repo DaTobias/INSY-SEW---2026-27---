@@ -35,17 +35,24 @@
                     </button>
 
                     <button type="button"
-                            class="algo-tab @(selectedAlgorithm == SearchAlgorithm.IterativeBfs ? "active" : "")"
-                            @onclick="() => SelectAlgorithm(SearchAlgorithm.IterativeBfs)">
-                        <span class="algo-title">Iterativ (BFS)</span>
-                        <span class="algo-sub">Schleife + Queue</span>
+                            class="algo-tab @(selectedAlgorithm == SearchAlgorithm.DfsRecursive ? "active" : "")"
+                            @onclick="() => SelectAlgorithm(SearchAlgorithm.DfsRecursive)">
+                        <span class="algo-title">1. DFS Rekursiv</span>
+                        <span class="algo-sub">Rekursion + Backtracking</span>
                     </button>
 
                     <button type="button"
-                            class="algo-tab @(selectedAlgorithm == SearchAlgorithm.RecursiveDfs ? "active" : "")"
-                            @onclick="() => SelectAlgorithm(SearchAlgorithm.RecursiveDfs)">
-                        <span class="algo-title">Rekursiv (DFS)</span>
-                        <span class="algo-sub">Rekursion + Backtracking</span>
+                            class="algo-tab @(selectedAlgorithm == SearchAlgorithm.DfsIterativeStack ? "active" : "")"
+                            @onclick="() => SelectAlgorithm(SearchAlgorithm.DfsIterativeStack)">
+                        <span class="algo-title">2. DFS Iterativ (Stack)</span>
+                        <span class="algo-sub">while-Schleife + Stack</span>
+                    </button>
+
+                    <button type="button"
+                            class="algo-tab @(selectedAlgorithm == SearchAlgorithm.DfsIterativeIterator ? "active" : "")"
+                            @onclick="() => SelectAlgorithm(SearchAlgorithm.DfsIterativeIterator)">
+                        <span class="algo-title">3. DFS Iterativ (Iteratoren)</span>
+                        <span class="algo-sub">Stack + IEnumerator</span>
                     </button>
                 </div>
             </div>

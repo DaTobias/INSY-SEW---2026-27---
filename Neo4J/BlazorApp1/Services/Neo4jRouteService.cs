@@ -15,8 +15,9 @@ public class CityNode
 public enum SearchAlgorithm
 {
     Neo4jShortestPath,
-    IterativeBfs,
-    RecursiveDfs
+    DfsRecursive,
+    DfsIterativeStack,
+    DfsIterativeIterator
 }
 
 public record RouteSearchResult(
@@ -260,56 +261,17 @@ public class Neo4jRouteService : IAsyncDisposable
             );
         }
 
-        return algorithm == SearchAlgorithm.IterativeBfs
-            ? FindRouteIterativeBfs(startNode, endNode)
-            : FindRouteRecursiveDfs(startNode, endNode);
-    }
-
-    // ITERATIVE SUCHE (BFS mit Queue direkt auf CityNode-Objekten)
-    private static RouteSearchResult FindRouteIterativeBfs(CityNode startNode, CityNode endNode)
-    {
-        var queue = new Queue<List<CityNode>>();
-        var visited = new HashSet<CityNode> { startNode };
-        var visitedOrder = new List<CityNode>();
-
-        queue.Enqueue([startNode]);
-
-        while (queue.Count > 0)
+        return algorithm switch
         {
-            var currentPath = queue.Dequeue();
-            var currentNode = currentPath[^1];
-            visitedOrder.Add(currentNode);
-
-            if (currentNode == endNode)
-            {
-                return new RouteSearchResult(
-                    currentPath,
-                    visitedOrder,
-                    "Iterativ (BFS mit Queue)",
-                    "Arbeitet iterativ mit einer while-Schleife und Queue über node.Neighbors. Findet garantiert den Weg mit den wenigsten Schritten."
-                );
-            }
-
-            foreach (var neighbor in currentNode.Neighbors)
-            {
-                if (visited.Add(neighbor))
-                {
-                    var nextPath = new List<CityNode>(currentPath) { neighbor };
-                    queue.Enqueue(nextPath);
-                }
-            }
-        }
-
-        return new RouteSearchResult(
-            [],
-            visitedOrder,
-            "Iterativ (BFS mit Queue)",
-            "Kein Pfad zwischen diesen Knoten gefunden."
-        );
+            SearchAlgorithm.DfsRecursive => FindRouteDfsRecursive(startNode, endNode),
+            SearchAlgorithm.DfsIterativeStack => FindRouteDfsIterativeStack(startNode, endNode),
+            SearchAlgorithm.DfsIterativeIterator => FindRouteDfsIterativeIterator(startNode, endNode),
+            _ => FindRouteDfsRecursive(startNode, endNode)
+        };
     }
 
-    // REKURSIVE SUCHE (DFS mit Backtracking direkt auf CityNode-Objekten)
-    private static RouteSearchResult FindRouteRecursiveDfs(CityNode startNode, CityNode endNode)
+    // 1. DFS REKURSIV (Methode ruft sich selbst auf + Backtracking)
+    private static RouteSearchResult FindRouteDfsRecursive(CityNode startNode, CityNode endNode)
     {
         var visited = new HashSet<CityNode>();
         var visitedOrder = new List<CityNode>();
@@ -320,7 +282,7 @@ public class Neo4jRouteService : IAsyncDisposable
         return new RouteSearchResult(
             found ? path : [],
             visitedOrder,
-            "Rekursiv (DFS mit Backtracking)",
+            "1. DFS Rekursiv",
             "Ruft sich selbst rekursiv über node.Neighbors auf und geht erst tief in einen Zweig. Sackgassen werden per Backtracking verlassen."
         );
     }
@@ -351,6 +313,116 @@ public class Neo4jRouteService : IAsyncDisposable
         // Backtracking: Sackgasse -> Knoten wieder vom Pfad entfernen
         path.RemoveAt(path.Count - 1);
         return false;
+    }
+
+    // 2. DFS ITERATIV MIT STACK (expliziter Stack statt Call-Stack / Rekursion)
+    private static RouteSearchResult FindRouteDfsIterativeStack(CityNode startNode, CityNode endNode)
+    {
+        var stack = new Stack<List<CityNode>>();
+        var visited = new HashSet<CityNode>();
+        var visitedOrder = new List<CityNode>();
+
+        stack.Push([startNode]);
+
+        while (stack.Count > 0)
+        {
+            var currentPath = stack.Pop();
+            var currentNode = currentPath[^1];
+
+            if (!visited.Add(currentNode))
+                continue;
+
+            visitedOrder.Add(currentNode);
+
+            if (currentNode == endNode)
+            {
+                return new RouteSearchResult(
+                    currentPath,
+                    visitedOrder,
+                    "2. DFS Iterativ (Stack)",
+                    "Arbeitet mit einer while-Schleife und einem expliziten Stack (LIFO). Nachbarn werden auf den Stack gelegt und immer der oberste zuerst weiterverfolgt."
+                );
+            }
+
+            // In umgekehrter Reihenfolge pushen, damit der erste Nachbar oben am Stack liegt
+            for (int i = currentNode.Neighbors.Count - 1; i >= 0; i--)
+            {
+                var neighbor = currentNode.Neighbors[i];
+                if (!visited.Contains(neighbor))
+                {
+                    var nextPath = new List<CityNode>(currentPath) { neighbor };
+                    stack.Push(nextPath);
+                }
+            }
+        }
+
+        return new RouteSearchResult(
+            [],
+            visitedOrder,
+            "2. DFS Iterativ (Stack)",
+            "Kein Pfad zwischen diesen Knoten gefunden."
+        );
+    }
+
+    // 3. DFS ITERATIV MIT ITERATOREN (Stack speichert Node + IEnumerator<CityNode>)
+    private static RouteSearchResult FindRouteDfsIterativeIterator(CityNode startNode, CityNode endNode)
+    {
+        var stack = new Stack<(CityNode Node, IEnumerator<CityNode> Iterator)>();
+        var visited = new HashSet<CityNode> { startNode };
+        var visitedOrder = new List<CityNode> { startNode };
+        var path = new List<CityNode> { startNode };
+
+        stack.Push((startNode, startNode.Neighbors.GetEnumerator()));
+
+        try
+        {
+            while (stack.Count > 0)
+            {
+                var (currentNode, iterator) = stack.Peek();
+
+                if (currentNode == endNode)
+                {
+                    return new RouteSearchResult(
+                        path,
+                        visitedOrder,
+                        "3. DFS Iterativ (Iteratoren)",
+                        "Verwendet einen Stack aus (Node, IEnumerator<CityNode>). Jeder Node merkt sich über seinen Iterator genau, welcher Nachbar als Nächstes dran ist – exaktes iteratives Äquivalent zur Rekursion."
+                    );
+                }
+
+                if (iterator.MoveNext())
+                {
+                    var neighbor = iterator.Current;
+                    if (visited.Add(neighbor))
+                    {
+                        visitedOrder.Add(neighbor);
+                        path.Add(neighbor);
+                        stack.Push((neighbor, neighbor.Neighbors.GetEnumerator()));
+                    }
+                }
+                else
+                {
+                    // Alle Nachbarn dieses Nodes wurden geprüft -> Backtracking
+                    iterator.Dispose();
+                    stack.Pop();
+                    path.RemoveAt(path.Count - 1);
+                }
+            }
+        }
+        finally
+        {
+            while (stack.Count > 0)
+            {
+                stack.Pop().Iterator.Dispose();
+            }
+        }
+
+        return new RouteSearchResult(
+            [],
+            visitedOrder,
+            "3. DFS Iterativ (Iteratoren)",
+            "Kein Pfad zwischen diesen Knoten gefunden."
+        );
     }
 
     public async ValueTask DisposeAsync()

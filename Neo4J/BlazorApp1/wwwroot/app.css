@@ -73,8 +73,8 @@ h1 {
 
 .algo-tabs {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 0.7rem;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.65rem;
 }
 
 .algo-tab {
